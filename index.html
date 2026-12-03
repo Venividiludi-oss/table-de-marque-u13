@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Table de marque U13</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un aide-mémoire de bord de terrain, net et rassurant, lisible d'un coup d'œil.
+   IDEA: le pupitre Stramatel lui-même : on touche la touche dessinée pour savoir ce qu'elle fait.
+   PICTURE: le clavier du pupitre redessiné (touches 0 à 28, couleurs d'origine), qui s'allume selon la situation.
+   COLOUR and TYPE: boîtier anthracite, plaque argent, bleu des scores, rouge des fautes, orange des chronos ; Barlow Condensed + Barlow.
+   LAYOUT: barre d'onglets en bas (pouce), une colonne sur téléphone, deux au-delà de 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#eef0f3,#16181c);--card:light-dark(#fff,#22252b);--ink:light-dark(#16181c,#eef0f3);--mute:light-dark(#5b616b,#a6acb6);--line:light-dark(#d9dce1,#343840);--case:#2a2c31;--plate:light-dark(#dfe2e6,#3a3e45);--blue:#4b8fd0;--red:#e2403a;--org:#f2a024;--grn:#36a046;--lcd:#9cc25a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:"Barlow Condensed",sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:32px}h2{font-size:26px;margin:22px 0 10px}h3{font-size:20px}
+.band{padding:18px max(4vw,14px);max-width:1100px;margin:0 auto}
+header.top{background:var(--case);color:#eef0f3;padding:14px max(4vw,14px) 12px}
+header.top p{margin:2px 0 0;color:#b9bec7;font-size:14px}
+.view{display:none}.view.on{display:block}
+nav.tabs{position:fixed;inset:auto 0 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--case);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav.tabs a{color:#c7ccd4;text-decoration:none;text-align:center;font:600 15px Barlow;padding:10px 4px;border-radius:10px;min-height:44px}
+nav.tabs a.on{background:#454951;color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:6px 12px;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input,select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:6px 10px;width:100%}
+.mute{color:var(--mute);font-size:14px}
+/* Pupitre */
+.console{background:var(--case);border-radius:22px;padding:10px;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.plate{background:linear-gradient(180deg,var(--plate),light-dark(#c9cdd3,#2f3238));border-radius:14px;padding:10px 8px 12px}
+.lcd{background:var(--lcd);color:#26331a;font:700 15px/1.25 ui-monospace,Menlo,monospace;border-radius:6px;padding:6px 10px;margin:0 auto 10px;max-width:300px;display:flex;justify-content:space-between}
+.row{display:grid;gap:5px;margin-top:6px}
+.r0{grid-template-columns:repeat(12,minmax(0,1fr))}
+.r1{grid-template-columns:repeat(9,minmax(0,1fr));padding:0 5.5%}
+.r2{grid-template-columns:repeat(9,minmax(0,1fr))}
+.k{aspect-ratio:1;border-radius:50%;border:0;padding:0;min-height:0;display:grid;place-items:center;font:700 clamp(10px,2.6vw,17px)/1 "Barlow Condensed";color:#1c1e22;background:radial-gradient(circle at 35% 30%,#fff,#b9bec6);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25);position:relative}
+.k small{position:absolute;right:-3px;bottom:-3px;font:600 9px/1 Barlow;background:#1c1e22;color:#fff;border-radius:8px;padding:2px 3px}
+.k.blue{background:radial-gradient(circle at 35% 30%,#bfe0fb,var(--blue))}
+.k.red{background:radial-gradient(circle at 35% 30%,#ffb4ad,var(--red));color:#fff}
+.k.org{background:radial-gradient(circle at 35% 30%,#ffe2a6,var(--org))}
+.k.grn{background:radial-gradient(circle at 35% 30%,#bff0c5,var(--grn));color:#fff}
+.k.num{font-size:clamp(9px,2.2vw,14px)}
+.k.lit{outline:3px solid #fff;box-shadow:0 0 0 6px var(--org),0 0 18px var(--org);z-index:1}
+.k.dim{opacity:.35}
+.keyinfo{margin-top:10px;min-height:66px}
+@media (prefers-reduced-motion:no-preference){.k.lit{animation:pulse 1.2s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 0 3px var(--org),0 0 8px var(--org)}}}
+.cols{display:grid;gap:16px}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}.sticky{position:sticky;top:12px}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border-radius:999px;padding:6px 14px;font-weight:600}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+ol.steps{margin:10px 0 0;padding-left:0;list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+ol.steps li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--org);color:#1c1e22;font:700 15px/28px "Barlow Condensed";text-align:center}
+.kb{display:inline-block;font:700 14px/1 "Barlow Condensed";background:var(--case);color:#fff;border-radius:6px;padding:4px 6px;margin:0 2px;white-space:nowrap}
+/* Match */
+.board{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:stretch}
+.team{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;text-align:center}
+.team input{text-align:center;font-weight:600;border:0;background:transparent;min-height:36px;padding:2px}
+.score{font:700 clamp(48px,15vw,84px)/1 "Barlow Condensed";margin:4px 0}
+.pts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pts button{background:var(--blue);color:#fff;border:0;font:700 20px "Barlow Condensed"}
+.mid{display:grid;align-content:center;justify-items:center;gap:6px;text-align:center}
+.per{font:700 30px/1 "Barlow Condensed";background:var(--case);color:var(--lcd);border-radius:10px;padding:8px 10px}
+.stat{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:8px;font-size:15px}
+.stat b{font:700 22px "Barlow Condensed"}
+.warn{color:#fff;background:var(--red);border-radius:8px;padding:2px 8px;font-size:13px;font-weight:600}
+.dots span{display:inline-block;width:13px;height:13px;border-radius:50%;border:2px solid var(--org);margin-left:3px}
+.dots span.u{background:var(--org)}
+.act{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.foul{background:var(--red);color:#fff;border:0;font-weight:600}
+.tmb{background:var(--org);color:#1c1e22;border:0;font-weight:600}
+.pf{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;justify-content:center}
+.pf span{border:1px solid var(--line);border-radius:8px;padding:2px 7px;font-size:14px}
+.pf span.x{background:var(--red);color:#fff;border-color:var(--red)}
+.pf span.w{border-color:var(--red);color:var(--red);font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--case);color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:6;max-width:92vw;text-align:center}
+.toast.on{opacity:1}
+.log{max-height:240px;overflow:auto;margin:8px 0 0;padding:0;list-style:none;font-size:14px}
+.log li{padding:5px 0;border-top:1px solid var(--line);display:flex;gap:8px}
+.log time{color:var(--mute);flex:none}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;place-items:center;z-index:9;padding:16px}
+.modal.on{display:grid}
+.modal .card{max-width:420px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+@media(max-width:600px){.board{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mid{grid-column:1/-1;grid-row:1;grid-auto-flow:column}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Table de marque, basket U13</h1>
+  <p>Pupitre Stramatel 452M alpha (gamme Eco), aide-mémoire et suivi du match</p>
+</header>
+
+<main>
+<section class="view band" id="v-pupitre">
+  <div class="cols">
+    <div class="sticky">
+      <div class="console" aria-label="Clavier du pupitre">
+        <div class="plate">
+          <div class="lcd"><span id="lcdL">Locaux 0</span><span id="lcdR">0 Visiteurs</span></div>
+          <div class="row r0" id="r0"></div>
+          <div class="row r1" id="r1"></div>
+          <div class="row r2" id="r2"></div>
+        </div>
+      </div>
+      <div class="card keyinfo" id="keyinfo"><b>Touchez une touche</b> pour savoir à quoi elle sert, ou choisissez une situation : les touches à utiliser s'allument.</div>
+    </div>
+    <div>
+      <h2 style="margin-top:0">Que se passe-t-il ?</h2>
+      <div id="groups"></div>
+      <div class="card" id="fiche" style="margin-top:14px"></div>
+      <p class="mute">D'après la notice officielle UFXBME31X0_H, pages 3 à 11. <a href="https://www.stramatel.com/wp-content/uploads/2023/02/UFXBME31X0_H-Pupitre-452M-alpha-Gamme-Eco.pdf">Ouvrir la notice (PDF)</a>. Vérifiez la référence sur l'étiquette sous le pupitre.</p>
+    </div>
+  </div>
+</section>
+
+<section class="view band" id="v-match">
+  <div class="board">
+    <div class="team" id="t-h"></div>
+    <div class="mid">
+      <div class="per" id="per">Q1</div>
+      <button id="next">Période suivante</button>
+      <button id="undo">Annuler</button>
+    </div>
+    <div class="team" id="t-v"></div>
+  </div>
+  <div class="bar">
+    <button id="newm">Nouveau match</button>
+    <span class="mute" id="saved"></span>
+  </div>
+  <h2>Journal du match</h2>
+  <ul class="log" id="log"></ul>
+</section>
+
+<section class="view band" id="v-reglages">
+  <h2 style="margin-top:0">Réglages U13</h2>
+  <p class="mute">Valeurs par défaut : 4 × 7 min (durée de l'équipe), 3 min de prolongation (règlements U13 2025-2026 consultés), 2 min entre les quarts-temps et 10 min à la mi-temps, temps-morts et fautes selon le règlement FIBA. <b>Les règles changent selon le comité : confirmez-les avec le club</b> et corrigez ici.</p>
+  <div class="card grid2" id="sets"></div>
+  <h2>À programmer dans le pupitre</h2>
+  <div class="card" id="prog"></div>
+</section>
+</main>
+
+<nav class="tabs" id="tabs">
+  <a href="#match">Match</a><a href="#pupitre">Pupitre</a><a href="#reglages">Réglages</a>
+</nav>
+<div class="toast" id="toast" role="status"></div>
+<div class="modal" id="modal"><div class="card"><h3>Commencer un nouveau match ?</h3><p>Le score, les fautes, les temps-morts et le journal du match en cours seront remis à zéro.</p><div class="bar"><button id="mOk" class="foul">Oui, nouveau match</button><button id="mNo">Annuler</button></div></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kb=n=>`<span class="kb">${n}</span>`;
+
+const KEYS={
+0:['0','num','Chiffre 0. Numéro de joueur. Dans les menus : « modifier » ou « enregistrer une sauvegarde ».'],
+1:['1','num','Chiffre 1. Au choix du sport : Basket-ball. Lettres en mode SMS (texte).'],
+2:['2','num','Chiffre 2, lettres ABC en mode SMS.'],3:['3','num','Chiffre 3, lettres DEF.'],4:['4','num','Chiffre 4, lettres GHI.'],
+5:['5','num','Chiffre 5, lettres JKL.'],6:['6','num','Chiffre 6, lettres MNO.'],7:['7','num','Chiffre 7, lettres PQRS.'],8:['8','num','Chiffre 8, lettres TUV.'],
+9:['9','num','Chiffre 9, lettres WXYZ. Dans les menus : « jouer avec la configuration proposée ».'],
+10:['1','blue','Locaux : +1 point. Pendant un temps-mort : compte 1 temps-mort aux locaux.'],
+11:['Faute','red','Locaux : +1 faute. Précédée du numéro du joueur (0 à 9) : faute individuelle.'],
+12:['2','blue','Locaux : +2 points. Correction du temps : −1 min.'],
+13:['↶','','Retour à l\'état précédent. Dans les menus : question précédente. En mode SMS : efface la dernière lettre.'],
+14:['3','blue','Locaux : +3 points. Correction du temps : −10 s.'],
+15:['RESET','','Avec C (16) : charger un nouveau match.'],
+16:['C','','Correction : maintenir C puis appuyer sur une autre touche pour retirer (points, faute, temps-mort) ou corriger le temps (avec 18). Correction du temps : −1 s.'],
+17:['T','org','Lancer le chronomètre de temps-mort (arrêter le jeu avec 18 avant).'],
+18:['⏱','org','Lancer ou arrêter le chronomètre : avant-match, jeu, repos. Valide aussi une correction du temps.'],
+19:['📢','org','Avertisseur sonore manuel.'],
+20:['◄►','','Flèche de possession : locaux, visiteurs ou éteinte. En mode SMS : changer d\'équipe. Correction du temps : +1 s.'],
+21:['30|0','','Écran du pupitre : temps restant ou écoulé. Pendant l\'avant-match : afficher l\'horloge au tableau (H). En mode SMS : majuscules, minuscules, chiffres.'],
+22:['3','blue','Visiteurs : +3 points. Correction du temps : +10 s.'],
+23:['V','grn','Valider.'],
+24:['2','blue','Visiteurs : +2 points. Correction du temps : +1 min.'],
+25:['Faute','red','Visiteurs : +1 faute. Précédée du numéro du joueur : faute individuelle.'],
+26:['1','blue','Visiteurs : +1 point. Pendant un temps-mort : compte 1 temps-mort aux visiteurs.'],
+27:['PROG','','Plusieurs appuis : choix du sport. Maintenue 1 s : configuration générale (langue, etc.).'],
+28:['▶Q','org','Passer à la période suivante (fin du repos ou de l\'avant-match). Avec C : changer le numéro de période.']};
+const ROWS={r0:[27,0,1,2,3,4,5,6,7,8,9,28],r1:[11,13,15,17,19,21,23,25],r2:[10,12,14,16,18,20,22,24,26]};
+for(const id in ROWS)$('#'+id).innerHTML=ROWS[id].map(n=>{const[l,c]=KEYS[n];return`<button class="k ${c} ${n<10?'num':''}" data-k="${n}" aria-label="Touche ${n}">${l}<small>${n}</small></button>`}).join('');
+
+const FICHES=[
+['Avant le match','Allumer et choisir le basket',[[[],'Vérifier que le tableau est sous tension, puis appuyer sur Marche/Arrêt (bouton vert) jusqu\'au message de bienvenue.'],[[27],'Appuyer plusieurs fois sur PROG pour arriver au choix des sports.'],[[1],'Choisir Basket-ball : l\'écran rappelle la configuration en mémoire (18 pour la lire plus longtemps).'],[[9],'Jouer avec cette configuration. Pour la changer : 0 (fiche suivante).'],[[0],'Si le pupitre le demande : jouer sans connexion Android.']]],
+['Avant le match','Enregistrer le réglage U13 (une seule fois)',[[[0],'Dans Basket-ball, appuyer sur 0 pour modifier la configuration, puis 0 pour partir des derniers paramètres.'],[[23],'À chaque question, la valeur proposée clignote : V pour la garder, ou taper la valeur (0 à 9) puis V. Les valeurs sont dans Réglages.'],[[13],'Revenir à la question précédente en cas d\'erreur.'],[[0,23],'À la fin, 0 pour enregistrer une sauvegarde, choisir un emplacement libre (0 et 9 font défiler, sans écraser celle d\'un autre club), puis V.'],[[23],'Nommer la sauvegarde « BASKET U13 » en mode SMS, puis V.'],[[0,1],'Les fois suivantes : 0 puis 1 pour charger la sauvegarde.']]],
+['Avant le match','Saisir les noms des équipes',[[[2,3,4,5,6,7,8,9],'Écrire le nom des locaux comme un SMS sur un vieux téléphone (2 = ABC, 3 = DEF…).'],[[13],'Effacer la dernière lettre.'],[[21],'Passer en majuscules, minuscules ou chiffres.'],[[23],'Valider le nom.'],[[20],'Passer à l\'équipe visiteuse, puis V pour valider.']]],
+['Avant le match','Chronomètre d\'avant-match',[[[18],'Lancer ou arrêter le chrono d\'avant-match.'],[[21],'Afficher l\'heure au tableau à la place (un H s\'affiche).'],[[28],'Passer directement au 1er quart-temps si besoin.']]],
+['Pendant le match','Lancer et arrêter le jeu',[[[18],'Lancer le chrono à la remise en jeu, l\'arrêter au coup de sifflet.'],[[21],'Voir sur l\'écran du pupitre le temps écoulé au lieu du temps restant.']]],
+['Pendant le match','Panier marqué',[[[10,12,14],'Locaux : 1, 2 ou 3 points (touches 10, 12, 14).'],[[26,24,22],'Visiteurs : 1, 2 ou 3 points (touches 26, 24, 22 : le 1 est à droite).']]],
+['Pendant le match','Faute',[[[0,1,2,3,4,5,6,7,8,9],'Tableau avec fautes individuelles : taper d\'abord le numéro du joueur.'],[[11,25],'Puis Faute locaux (11) ou visiteurs (25). Sans fautes individuelles, appuyer seulement sur 11 ou 25. Le F: de l\'écran compte les fautes d\'équipe.']]],
+['Pendant le match','Temps-mort',[[[18],'Arrêter le chrono de jeu.'],[[17],'Lancer le chrono de temps-mort (le klaxon sonne à la fin).'],[[10,26],'Pendant le temps-mort, compter-le : 10 pour les locaux, 26 pour les visiteurs.']]],
+['Pendant le match','Fin de quart-temps',[[[],'Le klaxon sonne seul et le chrono de repos démarre seul (pas après le dernier quart-temps).'],[[28],'À la fin du repos, passer au quart-temps suivant.'],[[],'Les fautes d\'équipe repartent à zéro (pas en prolongation) ; les temps-morts à la mi-temps.']]],
+['Pendant le match','Flèche de possession et klaxon',[[[20],'Changer la flèche de possession : locaux, visiteurs, éteinte.'],[[19],'Klaxon à la main.']]],
+['Corriger','Retirer des points, une faute, un temps-mort',[[[16],'Maintenir C…'],[[10,12,14,22,24,26,11,25],'…et appuyer sur la touche à retirer (points, faute ; temps-mort avec 10 ou 26 pendant un temps-mort).'],[[13],'Ou annuler la toute dernière action avec ↶.']]],
+['Corriger','Le chrono n\'a pas été arrêté à temps',[[[18],'Arrêter le chrono.'],[[16,18],'Maintenir C et appuyer sur 18 : mode correction du temps.'],[[12,14,16],'Retirer : 12 = −1 min, 14 = −10 s, 16 = −1 s.'],[[20,22,24],'Ajouter : 20 = +1 s, 22 = +10 s, 24 = +1 min.'],[[18],'Valider avec 18.']]],
+['Corriger','Mauvais numéro de période',[[[16,28],'Maintenir C et appuyer sur 28.']]],
+['Corriger','Nouveau match ou éteindre',[[[16,15],'Nouveau match : maintenir C et appuyer sur RESET, puis saisir les noms.'],[[18],'Pour éteindre, arrêter d\'abord les chronos. Le match en cours reste en mémoire.']]]];
+const groups=[...new Set(FICHES.map(f=>f[0]))];
+$('#groups').innerHTML=groups.map(g=>`<h3 style="margin:14px 0 8px">${g}</h3><div class="chips">${FICHES.map((f,i)=>f[0]===g?`<button class="chip" data-f="${i}">${f[1]}</button>`:'').join('')}</div>`).join('');
+const light=ks=>{document.querySelectorAll('.k').forEach(b=>{const n=+b.dataset.k;b.classList.toggle('lit',ks.includes(n));b.classList.toggle('dim',ks.length>0&&!ks.includes(n))})};
+const showFiche=i=>{const f=FICHES[i];document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',+c.dataset.f===i));
+  $('#fiche').innerHTML=`<h3>${f[1]}</h3><ol class="steps">${f[2].map((s,j)=>`<li data-s="${j}"><div>${s[0].length?s[0].map(kb).join('')+' ':''}${s[1]}</div></li>`).join('')}</ol>`;
+  light([...new Set(f[2].flatMap(s=>s[0]))]);
+  $('#fiche').querySelectorAll('li').forEach(li=>li.onclick=()=>light(f[2][+li.dataset.s][0]))};
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>showFiche(+c.dataset.f));
+document.querySelectorAll('.k').forEach(b=>b.onclick=()=>{const n=+b.dataset.k;light([n]);$('#keyinfo').innerHTML=`${kb('Touche '+n)} ${KEYS[n][2]}`});
+showFiche(5);
+
+/* Réglages */
+const DEF={per:4,min:7,ot:3,pq:2,mt:10,tm1:2,tm2:3,tmo:1,pen:5,pf:5};
+const LAB={per:'Nombre de quarts-temps',min:'Durée d\'un quart-temps (min)',ot:'Prolongation (min)',pq:'Repos entre quarts-temps (min)',mt:'Mi-temps (min)',tm1:'Temps-morts, 1re mi-temps',tm2:'Temps-morts, 2e mi-temps',tmo:'Temps-morts par prolongation',pen:'Lancers francs dès la faute d\'équipe n°',pf:'Fautes personnelles avant sortie'};
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+let S=Object.assign({},DEF,load('tdm-sets',{}));
+const renderSets=()=>{$('#sets').innerHTML=Object.keys(DEF).map(k=>`<label for="s-${k}">${LAB[k]}<input id="s-${k}" type="number" inputmode="numeric" min="0" max="60" value="${+S[k]}"></label>`).join('')+`<button id="sReset">Revenir aux valeurs par défaut</button>`;
+  Object.keys(DEF).forEach(k=>$('#s-'+k).onchange=e=>{S[k]=Math.max(0,+e.target.value||0);store('tdm-sets',S);renderProg();render()});
+  $('#sReset').onclick=()=>{S=Object.assign({},DEF);store('tdm-sets',S);renderSets();renderProg();render()}};
+const renderProg=()=>{$('#prog').innerHTML=`<p>Dans le pupitre : ${kb(27)} jusqu'au choix des sports, ${kb(1)} Basket-ball, ${kb(0)} modifier, ${kb(0)} derniers paramètres. Répondre aux questions avec ces valeurs, chacune validée par ${kb(23)} :</p>
+<ul><li>Périodes : <b>${S.per} × ${S.min} min</b></li><li>Prolongation : <b>${S.ot} min</b></li><li>Repos : <b>${S.pq} min</b> entre quarts-temps, <b>${S.mt} min</b> à la mi-temps</li><li>Durée d'un temps-mort : <b>1 min</b> (règle FIBA)</li><li>Avant-match : selon l'heure du match (souvent 20 min)</li></ul>
+<p class="mute">Les questions exactes s'affichent sur l'écran du pupitre ; si l'une n'est pas dans la liste, garder la valeur proposée avec V. Puis enregistrer la sauvegarde « BASKET U13 » (fiche « Enregistrer le réglage U13 »).</p>`};
+renderSets();renderProg();
+
+/* Suivi du match */
+const blank=()=>({n:{h:'Locaux',v:'Visiteurs'},sc:{h:0,v:0},p:1,tf:{h:0,v:0},tm:{h:[0,0,0],v:[0,0,0]},pf:{h:{},v:{}},log:[]});
+let M=load('tdm-match',null)||blank();let U=[];
+const KP={h:[10,12,14],v:[26,24,22]};
+const perName=p=>p<=S.per?'Q'+p:'P'+(p-S.per);
+const slot=p=>p>S.per?2:(p<=Math.ceil(S.per/2)?0:1);
+const tmMax=p=>[S.tm1,S.tm2,S.tmo][slot(p)];
+const hhmm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+let tt;const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1800)};
+const save=()=>{$('#saved').textContent=store('tdm-match',M)?'Enregistré sur ce téléphone':'Non enregistré (stockage indisponible)'};
+const act=(txt,key,fn)=>{U.push(JSON.stringify(M));if(U.length>60)U.shift();fn();M.log.unshift([hhmm(),perName(M.p),txt]);save();render();toast(key?`Pupitre : ${key}`:txt)};
+const teamHTML=s=>{const used=M.tm[s][slot(M.p)],max=tmMax(M.p),tf=M.tf[s];
+  const pfs=Object.entries(M.pf[s]).sort((a,b)=>+a[0]-+b[0]).map(([n,c])=>`<span class="${c>=S.pf?'x':c===S.pf-1?'w':''}">n°${esc(n)} : ${c}${c>=S.pf?' sorti':''}</span>`).join('');
+  return `<input aria-label="Nom de l'équipe" data-name="${s}" value="${esc(M.n[s])}">
+  <div class="score">${M.sc[s]}</div>
+  <div class="pts">${[1,2,3].map((p,i)=>`<button data-pt="${s}${p}" aria-label="+${p} point">+${p}</button>`).join('')}</div>
+  <div class="stat"><span>Fautes d'équipe</span><b>${tf}</b></div>
+  ${tf>=S.pen-1?`<div class="stat"><span class="warn">${tf>=S.pen?'Lancers francs':'Prochaine faute : lancers'}</span></div>`:''}
+  <div class="stat"><span>Temps-morts</span><span class="dots">${Array.from({length:max},(_,i)=>`<span class="${i<used?'u':''}"></span>`).join('')}</span></div>
+  <div class="act"><button class="foul" data-tf="${s}">Faute équipe</button><button class="tmb" data-tm="${s}" ${used>=max?'disabled':''}>Temps-mort</button></div>
+  <div class="act"><input inputmode="numeric" maxlength="2" placeholder="N° joueur" aria-label="Numéro du joueur" id="num-${s}"><button class="foul" data-pf="${s}">Faute joueur</button></div>
+  <div class="pf">${pfs}</div>`};
+const render=()=>{['h','v'].forEach(s=>$('#t-'+s).innerHTML=teamHTML(s));$('#per').textContent=perName(M.p);
+  $('#lcdL').textContent=M.n.h.slice(0,10)+' '+M.sc.h;$('#lcdR').textContent=M.sc.v+' '+M.n.v.slice(0,10);
+  $('#log').innerHTML=M.log.length?M.log.map(l=>`<li><time>${esc(l[0])}</time><b>${esc(l[1])}</b><span>${esc(l[2])}</span></li>`).join(''):'<li class="mute">Aucune action pour l\'instant.</li>';
+  bind()};
+const bind=()=>{
+  document.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{const s=b.dataset.pt[0],p=+b.dataset.pt[1];act(`${M.n[s]} +${p}`,`touche ${KP[s][p-1]}`,()=>M.sc[s]+=p)});
+  document.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{const s=b.dataset.tf;act(`Faute d'équipe ${M.n[s]}`,`touche ${s==='h'?11:25}`,()=>M.tf[s]++)});
+  document.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{const s=b.dataset.tm;act(`Temps-mort ${M.n[s]}`,`18, puis 17, puis ${s==='h'?10:26}`,()=>M.tm[s][slot(M.p)]++)});
+  document.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{const s=b.dataset.pf,i=$('#num-'+s),n=(i.value||'').replace(/\D/g,'');if(!n){i.focus();toast('Tapez le numéro du joueur');return}
+    act(`Faute n°${n} (${M.n[s]})`,`${n.split('').join(' ')} puis ${s==='h'?11:25}`,()=>{M.pf[s][n]=(M.pf[s][n]||0)+1;M.tf[s]++});
+    const c=M.pf[s][n];if(c>=S.pf)setTimeout(()=>toast(`N°${n} : ${c} fautes, il sort`),1900)});
+  document.querySelectorAll('[data-name]').forEach(i=>i.onchange=()=>{const v=i.value.trim().slice(0,24);M.n[i.dataset.name]=v||(i.dataset.name==='h'?'Locaux':'Visiteurs');save();render()})};
+$('#next').onclick=()=>{const was=M.p;act(`Fin de ${perName(was)}`,'28 à la fin du repos',()=>{M.p++;if(M.p<=S.per)M.tf={h:0,v:0}})};
+$('#undo').onclick=()=>{if(!U.length){toast('Rien à annuler');return}M=JSON.parse(U.pop());save();render();toast('Annulé. Au pupitre : C + la touche, ou ↶')};
+$('#newm').onclick=()=>$('#modal').classList.add('on');
+$('#mNo').onclick=()=>$('#modal').classList.remove('on');
+$('#mOk').onclick=()=>{const n=M.n;M=blank();M.n=n;U=[];save();render();$('#modal').classList.remove('on');toast('Pupitre : C + RESET (16 + 15)')};
+render();
+
+/* Onglets */
+const route=()=>{const h=(location.hash||'#match').slice(1),v=['match','pupitre','reglages'].includes(h)?h:'match';
+  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
+  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v))};
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
